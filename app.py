@@ -8,16 +8,28 @@ import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import scipy.stats as stats
+import os
 
 st.set_page_config(page_title="서울시 치안 데이터 대시보드", layout="wide")
 
+
+
+# --- 한글 폰트 설정 (Streamlit Cloud 대응) ---
+@st.cache_resource
 def set_korean_font():
-    font_list = [f.name for f in fm.fontManager.ttflist]
-    if   "Malgun Gothic"     in font_list: plt.rcParams["font.family"] = "Malgun Gothic"
-    elif "AppleGothic"       in font_list: plt.rcParams["font.family"] = "AppleGothic"
-    elif "NanumGothic"       in font_list: plt.rcParams["font.family"] = "NanumGothic"
-    elif "NanumBarunGothic"  in font_list: plt.rcParams["font.family"] = "NanumBarunGothic"
-    plt.rcParams["axes.unicode_minus"] = False
+    # 1. 서버 환경(Linux)인 경우 나눔 폰트 설치
+    if os.name != 'nt':  # Windows가 아니면 (즉, 리눅스 서버이면)
+        os.system('apt-get update -qq')
+        os.system('apt-get install -y fonts-nanum -qq')
+        font_path = '/usr/share/fonts/truetype/nanum/NanumGothic.ttf'
+        if os.path.exists(font_path):
+            font_prop = fm.FontProperties(fname=font_path)
+            plt.rc('font', family=font_prop.get_name())
+    # 2. 로컬 환경(Windows)인 경우
+    else:
+        plt.rc('font', family='Malgun Gothic')
+    
+    plt.rcParams['axes.unicode_minus'] = False # 마이너스 기호 깨짐 방지
 
 set_korean_font()
 
