@@ -72,14 +72,21 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ── 파일 경로 ─────────────────────────────────────────────────────────────────
-CCTV_FILE      = r"C:\Users\KDT29\Desktop\cctv\DATA\서울시 자치구 CCTV 설치현황.xlsx"
-POP_FILE       = r"C:\Users\KDT29\Desktop\cctv\DATA\등록인구_20260512150716.xlsx"
-CRIME_CSV      = r"C:\Users\KDT29\Desktop\cctv\DATA\5대+범죄+발생현황_20260512140024.csv"
-LOC_FILE       = r"C:\Users\KDT29\Desktop\cctv\DATA\5대+범죄+발생장소별+현황.xlsx"
-CRIME_NEW_FILE = r"C:\Users\KDT29\Desktop\cctv\DATA\crime(2015-2024).xlsx"
-UTIL_FILE      = r"C:\Users\KDT29\Desktop\cctv\DATA\util_clean.xlsx"
-ADULT_FILE     = r"C:\Users\KDT29\Desktop\cctv\DATA\서울시 유흥주점영업 인허가 정보.xlsx"
+# # ── 파일 경로 ─────────────────────────────────────────────────────────────────
+# CCTV_FILE      = r"C:\Users\KDT29\Desktop\cctv\DATA\서울시 자치구 CCTV 설치현황.xlsx"
+# POP_FILE       = r"C:\Users\KDT29\Desktop\cctv\DATA\등록인구_20260512150716.xlsx"
+# CRIME_CSV      = r"C:\Users\KDT29\Desktop\cctv\DATA\5대+범죄+발생현황_20260512140024.csv"
+# LOC_FILE       = r"C:\Users\KDT29\Desktop\cctv\DATA\5대+범죄+발생장소별+현황.xlsx"
+# CRIME_NEW_FILE = r"C:\Users\KDT29\Desktop\cctv\DATA\crime(2015-2024).xlsx"
+# UTIL_FILE      = r"C:\Users\KDT29\Desktop\cctv\DATA\util_clean.xlsx"
+# ADULT_FILE     = r"C:\Users\KDT29\Desktop\cctv\DATA\서울시 유흥주점영업 인허가 정보.xlsx"
+CCTV_FILE      = "./DATA/서울시 자치구 CCTV 설치현황.xlsx"
+POP_FILE       = "./DATA/등록인구_20260512150716.xlsx"
+CRIME_CSV      = "./DATA/5대+범죄+발생현황_20260512140024.csv"
+LOC_FILE       = "./DATA/5대+범죄+발생장소별+현황.xlsx"
+CRIME_NEW_FILE = "./DATA/crime(2015-2024).xlsx"
+UTIL_FILE      = "./DATA/util_clean.xlsx"
+ADULT_FILE     = "./DATA/서울시 유흥주점영업 인허가 정보.xlsx"
 # ════════════════════════════════════════════════════════════════════════════════
 # 데이터 로딩
 # ════════════════════════════════════════════════════════════════════════════════
