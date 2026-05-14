@@ -33,6 +33,14 @@ def set_korean_font():
 
 set_korean_font()
 
+# 현재 페이지 상태 초기화 (기본값: Home)
+if 'page' not in st.session_state:
+    st.session_state.page = 'Home'
+
+# 페이지 변경 함수
+def set_page(page_name):
+    st.session_state.page = page_name
+
 st.markdown("""
 <style>
 [data-testid="stSidebar"] {
@@ -251,6 +259,11 @@ df_adult     = load_adult()
 df_final = df_final.merge(df_adult, on='자치구', how='left')
 df_final['유흥업소수'] = df_final['유흥업소수'].fillna(0).astype(int)
 
+# --- 사이드바 (홈으로 돌아가기 기능 추가) ---
+if st.session_state.page != 'Home':
+    if st.sidebar.button("🏠 홈 화면으로 이동"):
+        set_page('Home')
+
 # ════════════════════════════════════════════════════════════════════════════════
 # 사이드바
 # ════════════════════════════════════════════════════════════════════════════════
@@ -281,6 +294,401 @@ with st.sidebar:
         unsafe_allow_html=True)
 
 page = st.session_state.page
+
+
+# ════════════════════════════════════════════════════════════════════════════════
+# 홈 화면
+# ════════════════════════════════════════════════════════════════════════════════
+
+if st.session_state.page == 'Home':
+
+    # ── 홈 전용 CSS ──────────────────────────────────────────────────────────
+    st.markdown("""
+    <style>
+    /* 흰 배경 */
+    section[data-testid="stMain"] > div:first-child {
+        background: #ffffff !important;
+        min-height: 100vh;
+        padding: 0 !important;
+    }
+
+    /* 전체 텍스트 기본 다크 */
+    section[data-testid="stMain"] p,
+    section[data-testid="stMain"] span,
+    section[data-testid="stMain"] label {
+        color: #1a1a2e !important;
+    }
+
+    /* ── 메인 wrapper : 사이드바(200px) + 추가 여백 ── */
+    .home-wrap {
+        max-width: 1060px;
+        margin: 0 auto 0 60px;
+        padding: 52px 40px 80px 0;
+    }
+
+    /* ── 히어로 ── */
+    .hero-badge {
+        display: inline-block;
+        background: #eef4ff;
+        border: 1px solid #b6ccf7;
+        border-radius: 50px;
+        padding: 5px 16px;
+        font-size: 0.71rem;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: #2563eb !important;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+    .hero-title {
+        font-size: 2.7rem;
+        font-weight: 800;
+        line-height: 1.18;
+        color: #111827 !important;
+        margin: 0 0 10px;
+        letter-spacing: -0.03em;
+    }
+    .hero-title span {
+        color: #2563eb !important;
+    }
+    .hero-sub {
+        font-size: 1.0rem;
+        color: #4b5563 !important;
+        margin: 0 0 44px;
+        line-height: 1.75;
+        max-width: 600px;
+    }
+
+    /* ── 구분선 ── */
+    .home-divider {
+        border: none;
+        border-top: 1px solid #e5e7eb;
+        margin: 0 0 38px;
+    }
+
+    /* ── KPI 카드 ── */
+    .kpi-row {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 48px;
+        flex-wrap: wrap;
+    }
+    .kpi-card {
+        flex: 1;
+        min-width: 160px;
+        background: #f8faff;
+        border: 1px solid #dde6f8;
+        border-radius: 14px;
+        padding: 18px 20px 16px;
+    }
+    .kpi-label {
+        font-size: 0.69rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #6b7280 !important;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+    .kpi-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #111827 !important;
+        letter-spacing: -0.04em;
+        line-height: 1;
+    }
+    .kpi-value span {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #2563eb !important;
+        margin-left: 5px;
+        letter-spacing: 0;
+    }
+
+    /* ── 챕터 섹션 타이틀 ── */
+    .chapter-section-title {
+        font-size: 0.69rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #9ca3af !important;
+        margin-bottom: 16px;
+        font-weight: 700;
+    }
+
+    /* ── 챕터 카드 ── */
+    .ch-card {
+        background: #ffffff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 24px 24px 18px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.18s, box-shadow 0.18s;
+        box-sizing: border-box;
+    }
+    .ch-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+    }
+    .ch-card.c1::before { background: #2563eb; }
+    .ch-card.c2::before { background: #dc2626; }
+    .ch-card.c3::before { background: #16a34a; }
+    .ch-card.c4::before { background: #d97706; }
+
+    .ch-card:hover {
+        border-color: #c7d6f7;
+        box-shadow: 0 4px 18px rgba(37,99,235,0.08);
+    }
+
+    .ch-num {
+        font-size: 0.67rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+    .ch-card.c1 .ch-num { color: #2563eb; }
+    .ch-card.c2 .ch-num { color: #dc2626; }
+    .ch-card.c3 .ch-num { color: #16a34a; }
+    .ch-card.c4 .ch-num { color: #d97706; }
+
+    .ch-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #111827 !important;
+        margin-bottom: 9px;
+        letter-spacing: -0.02em;
+    }
+    .ch-desc {
+        font-size: 0.81rem;
+        color: #6b7280 !important;
+        line-height: 1.65;
+        margin-bottom: 14px;
+    }
+    .ch-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 4px;
+    }
+    .ch-tag {
+        border-radius: 50px;
+        padding: 3px 10px;
+        font-size: 0.67rem;
+        font-weight: 600;
+    }
+    .ch-card.c1 .ch-tag { background:#eef4ff; color:#2563eb !important; }
+    .ch-card.c2 .ch-tag { background:#fef2f2; color:#dc2626 !important; }
+    .ch-card.c3 .ch-tag { background:#f0fdf4; color:#16a34a !important; }
+    .ch-card.c4 .ch-tag { background:#fffbeb; color:#d97706 !important; }
+
+    /* ── 이동 버튼 공통 ── */
+    div[data-testid="stColumns"] div.stButton > button {
+        border-radius: 8px !important;
+        font-size: 0.83rem !important;
+        font-weight: 700 !important;
+        padding: 9px 18px !important;
+        margin-top: 10px !important;
+        width: 100% !important;
+        border: none !important;
+        color: #ffffff !important;
+        transition: filter 0.15s, transform 0.1s !important;
+        letter-spacing: 0.01em !important;
+    }
+    div[data-testid="stColumns"] div.stButton > button:hover {
+        filter: brightness(1.12) !important;
+        transform: translateY(-1px) !important;
+    }
+    div[data-testid="stColumns"] div.stButton > button:active {
+        transform: scale(0.97) !important;
+    }
+    /* 챕터별 버튼 배경색 */
+    div[data-testid="stButton-home_btn_ch1"] > button { background: #2563eb !important; }
+    div[data-testid="stButton-home_btn_ch2"] > button { background: #dc2626 !important; }
+    div[data-testid="stButton-home_btn_ch3"] > button { background: #16a34a !important; }
+    div[data-testid="stButton-home_btn_ch4"] > button { background: #d97706 !important; }
+
+    /* ── 정보 띠 ── */
+    .info-bar {
+        display: flex;
+        gap: 0;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 48px;
+    }
+    .info-item {
+        flex: 1;
+        padding: 16px 20px;
+        border-right: 1px solid #e5e7eb;
+    }
+    .info-item:last-child { border-right: none; }
+    .info-item-label {
+        font-size: 0.67rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #9ca3af !important;
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+    .info-item-val {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #111827 !important;
+    }
+
+    /* ── 푸터 ── */
+    .home-footer {
+        text-align: center;
+        font-size: 0.71rem;
+        color: #9ca3af !important;
+        padding-top: 20px;
+        border-top: 1px solid #e5e7eb;
+        margin-top: 8px;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    # ── 홈 레이아웃 ──────────────────────────────────────────────────────────
+    st.markdown('<div class="home-wrap">', unsafe_allow_html=True)
+
+    # 히어로
+    st.markdown("""
+    <div class="hero-badge">📡 데이터 기반 치안 분석 프로젝트</div>
+    <h1 class="hero-title">서울시 치안 데이터<br><span>CCTV 상관관계 분석</span></h1>
+    <p class="hero-sub">
+        서울시 25개 자치구의 범죄 발생 이력, CCTV 설치 현황, 인구 통계를 통합 분석해<br>
+        치안 인프라의 효율성과 CCTV 투자 우선순위를 도출합니다.
+    </p>
+    """, unsafe_allow_html=True)
+
+    st.markdown('<hr class="home-divider">', unsafe_allow_html=True)
+
+    # KPI 카드 (실제 데이터)
+    total_cctv     = int(df_final["CCTV수"].sum())
+    total_crime    = int(df_final["발생건수"].sum())
+    avg_crime_rate = df_final["범죄율"].mean()
+    top_gu         = df_final.loc[df_final["발생건수"].idxmax(), "자치구"]
+
+    st.markdown(f"""
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-label">분석 대상</div>
+            <div class="kpi-value">25<span>개 자치구</span></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">CCTV 총 설치 대수 (2024)</div>
+            <div class="kpi-value">{total_cctv:,}<span>대</span></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">5대 범죄 발생 (2024)</div>
+            <div class="kpi-value">{total_crime:,}<span>건</span></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">평균 범죄율 (10만당)</div>
+            <div class="kpi-value">{avg_crime_rate:.0f}<span>건</span></div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">범죄 최다 자치구</div>
+            <div class="kpi-value" style="font-size:1.35rem;">{top_gu}</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # 분석 정보 띠
+    st.markdown("""
+    <div class="info-bar">
+        <div class="info-item">
+            <div class="info-item-label">📅 분석 기간</div>
+            <div class="info-item-val">2015 ~ 2024년</div>
+        </div>
+        <div class="info-item">
+            <div class="info-item-label">📂 활용 데이터</div>
+            <div class="info-item-val">CCTV · 범죄 · 인구 · 유흥업소</div>
+        </div>
+        <div class="info-item">
+            <div class="info-item-label">🔬 분석 방법</div>
+            <div class="info-item-val">피어슨 상관계수 · 순위 종합 분석</div>
+        </div>
+        <div class="info-item">
+            <div class="info-item-label">🎯 목적</div>
+            <div class="info-item-val">CCTV 추가 설치 우선순위 도출</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # 챕터 카드
+    st.markdown('<div class="chapter-section-title">분석 챕터 바로가기</div>',
+                unsafe_allow_html=True)
+
+    CHAPTERS_META = [
+        {
+            "key": "ch1", "cls": "c1",
+            "num": "Chapter 01",
+            "title": "지역구별 분석",
+            "desc": "CCTV 수·인구·유흥업소와 범죄 발생 건수의 자치구별 상관관계를 시각화합니다.",
+            "tags": ["CCTV & 범죄", "유흥업소 & 범죄", "인구 & 범죄"],
+        },
+        {
+            "key": "ch2", "cls": "c2",
+            "num": "Chapter 02",
+            "title": "범죄 유형별 분석",
+            "desc": "살인·강도·절도·폭력 등 5대 범죄 유형의 10년 추이와 발생 장소 분포를 분석합니다.",
+            "tags": ["5대 범죄 추이", "CCTV 상관성", "발생 장소 히트맵"],
+        },
+        {
+            "key": "ch3", "cls": "c3",
+            "num": "Chapter 03",
+            "title": "연도별 추세 분석",
+            "desc": "2015~2024년 CCTV 누적 증가와 범죄율 변화 추이를 연도별로 비교합니다.",
+            "tags": ["CCTV 누적 현황", "범죄율 추세", "실시간 탐지 실적"],
+        },
+        {
+            "key": "ch4", "cls": "c4",
+            "num": "Chapter 04",
+            "title": "CCTV 투자 우선순위",
+            "desc": "범죄율·CCTV 밀도·효율성을 종합해 CCTV 추가 설치가 시급한 자치구를 도출합니다.",
+            "tags": ["종합 우선순위", "CCTV 부담 지표", "추가 설치 전략"],
+        },
+    ]
+
+    # 2×2 그리드
+    row1_l, row1_r = st.columns(2, gap="medium")
+    row2_l, row2_r = st.columns(2, gap="medium")
+    col_map = [row1_l, row1_r, row2_l, row2_r]
+
+    for meta, col in zip(CHAPTERS_META, col_map):
+        with col:
+            tags_html = "".join(
+                f'<span class="ch-tag">{t}</span>' for t in meta["tags"]
+            )
+            st.markdown(f"""
+            <div class="ch-card {meta['cls']}">
+                <div class="ch-num">{meta['num']}</div>
+                <div class="ch-title">{meta['title']}</div>
+                <div class="ch-desc">{meta['desc']}</div>
+                <div class="ch-tags">{tags_html}</div>
+            </div>
+            """, unsafe_allow_html=True)
+            if st.button(
+                f"→ {meta['title']} 바로가기",
+                key=f"home_btn_{meta['key']}",
+                use_container_width=True
+            ):
+                st.session_state.page = meta["key"]
+                st.rerun()
+
+    # 푸터
+    st.markdown("""
+    <div class="home-footer">
+        서울 열린데이터광장 · 경찰청 범죄통계 · 공공데이터포털 기반 분석
+        &nbsp;|&nbsp; 2015–2024 &nbsp;|&nbsp; 서울시 25개 자치구
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown('</div>', unsafe_allow_html=True)  # home-wrap 닫기
 
 # ════════════════════════════════════════════════════════════════════════════════
 # CH1. 지역구별 분석
@@ -819,7 +1227,7 @@ elif page == "ch4":
     df_pri["범죄율_순위"]     = df_pri["범죄율"].rank(ascending=False)
     df_pri["CCTV밀도_역순위"] = df_pri["CCTV_밀도"].rank(ascending=True)
     df_pri["효율성_순위"]     = df_pri["CCTV당_범죄수"].rank(ascending=False)
-    df_pri["종합점수"]        = df_pri[["범죄율_순위","CCTV밀도_역순위","효율성_순위"]].sum(axis=1)
+    df_pri["종합점수"]        = (df_pri[["범죄율_순위","CCTV밀도_역순위","효율성_순위"]].sum(axis=1))/75*100
     df_pri = df_pri.sort_values("종합점수", ascending=True).reset_index(drop=True)
     df_pri.index += 1
 
